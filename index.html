@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Information Ordering Test</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:           #f5f3ee;
+  --surface:      #ffffff;
+  --border:       #d9d4c7;
+  --ink:          #1a1814;
+  --ink-muted:    #6b6560;
+  --accent:       #2d5a27;
+  --accent-light: #e8f2e6;
+  --danger:       #8b2a2a;
+  --danger-light: #fdf0f0;
+  --gold:         #b8860b;
+  --gold-light:   #fdf8e1;
+  --shadow:       0 2px 12px rgba(0,0,0,.08);
+  --shadow-lg:    0 8px 32px rgba(0,0,0,.14);
+  --radius:       12px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+/* ════════════════════════════════════
+   LANDING
+════════════════════════════════════ */
+#landingPage {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 2rem;
+  background:
+    radial-gradient(ellipse at 10% 10%, rgba(45,90,39,.08) 0%, transparent 55%),
+    radial-gradient(ellipse at 90% 90%, rgba(26,58,92,.08) 0%, transparent 55%),
+    var(--bg);
+}
+.landing-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; box-shadow: var(--shadow-lg);
+  max-width: 520px; width: 100%; overflow: hidden;
+  animation: fadeUp .5s ease both;
+}
+@keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+
+.landing-hero {
+  background: var(--ink); color: white;
+  padding: 2.5rem 2rem 2rem; text-align: center;
+  position: relative; overflow: hidden;
+}
+.landing-hero::before {
+  content:''; position: absolute; inset: 0;
+  background: repeating-linear-gradient(45deg,transparent,transparent 24px,rgba(255,255,255,.025) 24px,rgba(255,255,255,.025) 25px);
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(76,175,80,.2); border: 1px solid rgba(76,175,80,.4);
+  color: #81c784; border-radius: 99px; padding: 4px 14px;
+  font-size: .72rem; font-weight: 600; letter-spacing: .1em;
+  text-transform: uppercase; margin-bottom: 1rem; position: relative;
+}
+.hero-dot { width:6px;height:6px;background:#4caf50;border-radius:50%;animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.6;transform:scale(1.3)} }
+.landing-hero h1 {
+  font-family: 'DM Serif Display', serif; font-size: 2rem; line-height: 1.15;
+  margin-bottom: .6rem; position: relative;
+}
+.landing-hero p { font-size: .9rem; opacity: .65; position: relative; max-width: 340px; margin: 0 auto; }
+
+.landing-body { padding: 2rem; }
+.section-lbl {
+  font-size: .7rem; font-weight: 700; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--ink-muted);
+  margin-bottom: .75rem; display: flex; align-items: center; gap: .5rem;
+}
+.section-lbl::after { content:''; flex:1; height:1px; background:var(--border); }
+
+.q-options { display: grid; grid-template-columns: repeat(3,1fr); gap: .75rem; margin-bottom: 1.75rem; }
+.q-opt {
+  border: 2px solid var(--border); border-radius: 10px; padding: 1rem .5rem;
+  text-align: center; cursor: pointer; transition: all .2s ease;
+  background: white; position: relative; overflow: hidden;
+}
+.q-opt:hover { border-color: var(--ink); transform: translateY(-2px); box-shadow: var(--shadow); }
+.q-opt.active { border-color: var(--accent); background: var(--accent-light); box-shadow: 0 0 0 3px rgba(45,90,39,.12); }
+.q-opt .num { font-family:'DM Serif Display',serif; font-size:2.2rem; line-height:1; color:var(--ink); display:block; margin-bottom:.2rem; }
+.q-opt.active .num { color: var(--accent); }
+.q-opt .sub { font-size:.68rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-muted); }
+.q-opt.active .sub { color: var(--accent); }
+.q-opt .check {
+  position:absolute; top:6px; right:6px; width:16px; height:16px; border-radius:50%;
+  background:var(--accent); color:white; font-size:.6rem; display:none; align-items:center; justify-content:center;
+}
+.q-opt.active .check { display:flex; }
+
+.info-box {
+  display: flex; align-items: flex-start; gap: .7rem;
+  background: #fafaf8; border: 1px solid var(--border);
+  border-radius: 8px; padding: .9rem 1rem; margin-bottom: 1.75rem;
+  font-size: .85rem; color: var(--ink-muted); line-height: 1.5;
+}
+.info-box svg { flex-shrink:0; margin-top:1px; }
+.info-box strong { color: var(--ink); }
+
+.start-btn {
+  width:100%; padding:1rem; background:var(--ink); color:white; border:none;
+  border-radius:10px; font-family:'DM Sans',sans-serif; font-size:1rem; font-weight:700;
+  letter-spacing:.04em; cursor:pointer; transition:all .2s;
+  display:flex; align-items:center; justify-content:center; gap:.5rem;
+}
+.start-btn:hover { background:#2a2520; transform:translateY(-1px); box-shadow:0 6px 20px rgba(0,0,0,.18); }
+
+/* ════════════════════════════════════
+   TEST PAGE
+════════════════════════════════════ */
+#testPage { display: none; }
+
+.app-header {
+  background: var(--ink); color: white;
+  padding: 0 2rem; display: flex; align-items: center; justify-content: space-between;
+  height: 64px; position: sticky; top:0; z-index:100;
+  box-shadow: 0 2px 16px rgba(0,0,0,.2);
+}
+.app-header h1 {
+  font-family:'DM Serif Display',serif; font-size:1.2rem; letter-spacing:.02em;
+  display:flex; align-items:center; gap:.5rem;
+}
+.header-dot { width:8px;height:8px;background:#4caf50;border-radius:50%;display:inline-block;animation:pulse 2s infinite; }
+.score-panel { display:flex; gap:1.2rem; align-items:center; }
+.score-item { text-align:center; }
+.score-item .lbl { font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;opacity:.55;font-weight:500;display:block; }
+.score-item .val { font-family:'DM Mono',monospace;font-size:1.1rem;font-weight:500;color:#4caf50; }
+.score-item.qn .val { color:#90caf9; }
+
+/* Stopwatch in header */
+.stopwatch-wrap { display:flex;flex-direction:column;align-items:center;gap:2px; }
+.stopwatch-lbl { font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;opacity:.55;font-weight:500; }
+.stopwatch-val {
+  font-family:'DM Mono',monospace; font-size:1.1rem; font-weight:600; color:white;
+  background:rgba(255,255,255,.1); padding:2px 10px; border-radius:6px;
+  min-width:58px; text-align:center; letter-spacing:.05em;
+}
+
+/* Layout */
+.main-container { max-width:1200px;margin:0 auto;padding:1.5rem;display:grid;gap:1.5rem; }
+.tables-row { display:grid;grid-template-columns:1fr 1fr;gap:1.5rem; }
+@media(max-width:768px){ .tables-row{grid-template-columns:1fr;} }
+
+.section-card { background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow); }
+.section-header {
+  padding:.65rem 1.2rem; background:var(--ink); color:white;
+  font-size:.7rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase;
+  display:flex; align-items:center; gap:.5rem;
+}
+.section-header .tag { background:rgba(255,255,255,.15);padding:2px 8px;border-radius:99px;font-size:.62rem; }
+
+/* Process boxes */
+.process-boxes-row { display:flex;padding:1.2rem 1rem;align-items:flex-start;justify-content:center;flex-wrap:wrap; }
+.process-box-wrapper { display:flex;align-items:center; }
+.process-box { display:flex;flex-direction:column;align-items:center;gap:.25rem; }
+.process-box-label { font-family:'DM Serif Display',serif;font-size:1.05rem;margin-bottom:.3rem;letter-spacing:.05em; }
+.process-box-grid { border:2px solid;border-radius:6px;overflow:hidden;min-width:108px; }
+.process-level { display:flex;align-items:center;border-bottom:1px solid var(--border);height:36px; }
+.process-level:last-child { border-bottom:none; }
+.level-label { padding:0 7px;font-size:.62rem;font-weight:600;color:var(--ink-muted);background:#f8f7f4;border-right:1px solid var(--border);height:100%;display:flex;align-items:center;width:54px;flex-shrink:0; }
+.level-content { flex:1;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 8px;font-family:'DM Mono',monospace;font-size:.85rem; }
+.level-op { font-family:'DM Mono',monospace;font-size:.75rem;font-weight:600;color:white;padding:1px 6px;border-radius:4px;margin-left:auto;margin-right:6px; }
+.level-op.pos { background:var(--accent); }
+.level-op.neg { background:var(--danger); }
+.arrow-connector { display:flex;align-items:center;padding:0 10px;margin-top:26px;color:var(--ink-muted);font-size:1.3rem; }
+
+/* Legend */
+.legend-scroll { overflow-x:auto;padding:.9rem 1rem; }
+.legend-table { display:flex;min-width:max-content;border:1px solid var(--border);border-radius:8px;overflow:hidden; }
+.legend-item { display:flex;flex-direction:column;align-items:center;border-right:1px solid var(--border);flex:1;min-width:56px; }
+.legend-item:last-child { border-right:none; }
+.legend-shape { padding:7px;background:#fafaf8;width:100%;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--border);height:48px; }
+.legend-num { font-family:'DM Mono',monospace;font-size:.75rem;font-weight:600;color:var(--ink-muted);padding:4px 0;background:white;width:100%;text-align:center; }
+
+/* Test flow */
+.progress-wrap { padding:.6rem 1.2rem 0;display:flex;align-items:center;gap:.8rem; }
+.progress-outer { flex:1;height:5px;background:var(--border);border-radius:99px;overflow:hidden; }
+.progress-inner { height:100%;background:var(--accent);border-radius:99px;transition:width .4s ease; }
+.progress-lbl { font-family:'DM Mono',monospace;font-size:.72rem;color:var(--ink-muted);white-space:nowrap; }
+
+.test-area { padding:1.2rem 1rem; }
+.test-flow { display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:center; }
+.test-input-box { display:flex;flex-direction:column;align-items:center;gap:.25rem; }
+.test-input-box .box-lbl { font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-muted);font-weight:600; }
+.shape-cell { border:2px solid var(--ink);border-radius:6px;width:60px;height:60px;display:flex;align-items:center;justify-content:center;background:white; }
+.flow-arrow { font-size:1.4rem;color:var(--ink);flex-shrink:0; }
+.test-process-col { display:flex;flex-direction:column;align-items:center;gap:2px; }
+.test-process-col .col-label { font-family:'DM Serif Display',serif;font-size:.85rem; }
+.test-process-grid { border:2px solid;border-radius:6px;overflow:hidden;min-width:48px; }
+.test-cell { width:48px;height:28px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:.82rem;font-weight:700;background:white; }
+.test-cell:last-child { border-bottom:none; }
+
+/* Answer options */
+.answer-section { padding:1rem;border-top:1px solid var(--border); }
+.answer-label { font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-muted);font-weight:600;margin-bottom:.7rem;display:flex;align-items:center;gap:.5rem; }
+.answer-label::after { content:'';flex:1;height:1px;background:var(--border); }
+.answer-options { display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap; }
+
+.answer-btn {
+  display:flex;flex-direction:column;align-items:center;gap:.35rem;
+  cursor:pointer;border:2px solid var(--border);border-radius:10px;
+  padding:10px 14px;background:white;transition:all .18s ease;min-width:74px;user-select:none;
+}
+.answer-btn:hover { border-color:var(--ink);transform:translateY(-2px);box-shadow:0 4px 14px rgba(0,0,0,.1); }
+.answer-btn.selected-correct { border-color:var(--accent);background:var(--accent-light);box-shadow:0 0 0 3px rgba(45,90,39,.15); }
+.answer-btn.selected-wrong   { border-color:var(--danger);background:var(--danger-light); }
+.answer-btn.reveal-correct   { border-color:var(--accent);background:var(--accent-light); }
+.answer-btn.disabled         { pointer-events:none;opacity:.65; }
+.answer-num { font-family:'DM Mono',monospace;font-size:.7rem;font-weight:600;color:var(--ink-muted);background:var(--bg);border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center; }
+
+
+
+
+
+/* Feedback toast */
+.feedback-badge {
+  display:none;position:fixed;top:76px;right:1.5rem;
+  padding:9px 18px;border-radius:8px;font-weight:700;font-size:.88rem;letter-spacing:.05em;
+  box-shadow:var(--shadow-lg);z-index:200;animation:slideIn .3s ease;
+}
+.feedback-badge.correct { background:var(--accent);color:white; }
+.feedback-badge.wrong   { background:var(--danger);color:white; }
+@keyframes slideIn { from{transform:translateX(20px);opacity:0} to{transform:translateX(0);opacity:1} }
+
+/* ════════════════════════════════════
+   RESULTS OVERLAY
+════════════════════════════════════ */
+.results-screen {
+  display:none;position:fixed;inset:0;z-index:300;
+  background:rgba(26,24,20,.88);backdrop-filter:blur(6px);
+  align-items:flex-start;justify-content:center;
+  overflow-y:auto;padding:2rem 1rem;
+}
+.results-screen.show { display:flex; }
+
+.results-card {
+  background:white;border-radius:20px;
+  width:100%;max-width:620px;
+  box-shadow:var(--shadow-lg);
+  animation:popIn .35s cubic-bezier(.34,1.56,.64,1);
+  overflow:hidden;
+}
+@keyframes popIn { from{transform:scale(.85);opacity:0} to{transform:scale(1);opacity:1} }
+
+/* Results hero */
+.res-hero {
+  background:var(--ink);color:white;
+  padding:2rem 2rem 1.5rem;text-align:center;
+}
+.res-trophy { font-size:2.8rem;line-height:1;margin-bottom:.4rem; }
+.res-hero h2 { font-family:'DM Serif Display',serif;font-size:1.7rem;margin-bottom:.8rem; }
+.res-score-row { display:flex;align-items:center;justify-content:center;gap:2rem;flex-wrap:wrap; }
+.res-big {
+  font-family:'DM Mono',monospace;font-size:3rem;font-weight:700;
+  color:#4caf50;line-height:1;
+}
+.res-big.sub-score { color:#90caf9;font-size:1.3rem;align-self:flex-end;padding-bottom:.4rem; }
+
+/* Summary stats */
+.res-stats {
+  display:grid;grid-template-columns:repeat(3,1fr);gap:0;
+  border-bottom:1px solid var(--border);
+}
+.res-stat {
+  padding:1rem;text-align:center;border-right:1px solid var(--border);
+}
+.res-stat:last-child { border-right:none; }
+.res-stat .r-val { font-family:'DM Mono',monospace;font-size:1.4rem;font-weight:700;color:var(--ink); }
+.res-stat .r-lbl { font-size:.65rem;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.08em;margin-top:2px; }
+
+/* Per-question breakdown */
+.res-breakdown { padding:1.2rem 1.5rem; }
+.breakdown-title {
+  font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-muted);margin-bottom:.8rem;
+  display:flex;align-items:center;gap:.5rem;
+}
+.breakdown-title::after { content:'';flex:1;height:1px;background:var(--border); }
+
+.breakdown-table { width:100%;border-collapse:collapse;font-size:.82rem; }
+.breakdown-table th {
+  text-align:left;padding:6px 10px;
+  font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ink-muted);border-bottom:2px solid var(--border);
+}
+.breakdown-table td { padding:7px 10px;border-bottom:1px solid var(--border); }
+.breakdown-table tr:last-child td { border-bottom:none; }
+.breakdown-table .q-cell { font-family:'DM Mono',monospace;font-weight:600;color:var(--ink-muted); }
+.breakdown-table .time-cell { font-family:'DM Mono',monospace;font-weight:600;text-align:right; }
+.breakdown-table .result-pill {
+  display:inline-flex;align-items:center;gap:4px;
+  padding:2px 8px;border-radius:99px;font-size:.68rem;font-weight:700;
+}
+.result-pill.correct { background:var(--accent-light);color:var(--accent); }
+.result-pill.wrong   { background:var(--danger-light);color:var(--danger); }
+.avg-row td { background:#fafaf8;font-weight:700; }
+.avg-row .time-cell { color:var(--gold); }
+
+/* Result buttons */
+.res-btns { display:flex;gap:.75rem;justify-content:center;padding:1.2rem 1.5rem;border-top:1px solid var(--border);background:#fafaf8; }
+.res-btn { border:none;border-radius:8px;padding:10px 22px;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;transition:all .18s; }
+.res-btn.primary   { background:var(--ink);color:white; }
+.res-btn.primary:hover { background:#2a2520;transform:translateY(-1px); }
+.res-btn.secondary { background:var(--bg);color:var(--ink);border:1px solid var(--border); }
+.res-btn.secondary:hover { border-color:var(--ink); }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════
+     LANDING PAGE
+══════════════════════════════ -->
+<div id="landingPage">
+  <div class="landing-card">
+    <div class="landing-hero">
+      <div class="hero-badge"><span class="hero-dot"></span>Cognitive Assessment</div>
+      <h1>Information Ordering Test</h1>
+      <p>Apply process rules to shapes and find the correct output. How fast can you think?</p>
+    </div>
+    <div class="landing-body">
+      <div class="section-lbl">Number of Questions</div>
+      <div class="q-options">
+        <div class="q-opt" data-val="5" onclick="selectQ(this)">
+          <div class="check">✓</div>
+          <span class="num">5</span>
+          <span class="sub">Quick</span>
+        </div>
+        <div class="q-opt active" data-val="10" onclick="selectQ(this)">
+          <div class="check">✓</div>
+          <span class="num">10</span>
+          <span class="sub">Standard</span>
+        </div>
+        <div class="q-opt" data-val="25" onclick="selectQ(this)">
+          <div class="check">✓</div>
+          <span class="num">25</span>
+          <span class="sub">Extended</span>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+        <div>
+          A <strong>stopwatch</strong> tracks how long you spend on each question.
+          No time limit — take your time! Your per-question times are shown in the results.
+        </div>
+      </div>
+
+      <div class="section-lbl">How It Works</div>
+      <div style="font-size:.85rem;color:var(--ink-muted);line-height:1.6;margin-bottom:1.5rem;">
+        Four process boxes (A→B→C→D) are fixed for your session. Each box has 3 levels with operators from ±1, ±2, ±3 — and their grand total always equals <strong style="color:var(--ink)">zero</strong>. In each question, some rows show <strong style="color:var(--ink)">X</strong> (active) and some are blank. Only active rows apply. Find the output shape!
+      </div>
+
+      <button class="start-btn" onclick="startSession()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+          <polygon points="5 3 19 12 5 21 5 3"/>
+        </svg>
+        Start Test
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     TEST PAGE
+══════════════════════════════ -->
+<div id="testPage">
+  <header class="app-header">
+    <h1><span class="header-dot"></span>Information Ordering Test</h1>
+    <div class="score-panel">
+      <div class="score-item qn">
+        <span class="lbl">Question</span>
+        <span class="val" id="qNum">1 / 10</span>
+      </div>
+      <div class="score-item">
+        <span class="lbl">Score</span>
+        <span class="val" id="scoreDisplay">0 / 0</span>
+      </div>
+      <div class="score-item">
+        <span class="lbl">Accuracy</span>
+        <span class="val" id="accuracy">—</span>
+      </div>
+      <div class="stopwatch-wrap">
+        <div class="stopwatch-lbl">This Q</div>
+        <div class="stopwatch-val" id="stopwatchVal">0:00</div>
+      </div>
+    </div>
+  </header>
+
+  <div id="feedbackBadge" class="feedback-badge"></div>
+
+  <!-- RESULTS OVERLAY -->
+  <div class="results-screen" id="resultsScreen">
+    <div class="results-card">
+      <!-- Hero -->
+      <div class="res-hero">
+        <div class="res-trophy" id="resTrophy">🏆</div>
+        <h2>Session Complete!</h2>
+        <div class="res-score-row">
+          <div class="res-big" id="resBigScore">—</div>
+          <div class="res-big sub-score" id="resBigTotal">/ 10</div>
+        </div>
+      </div>
+      <!-- Summary stats -->
+      <div class="res-stats">
+        <div class="res-stat">
+          <div class="r-val" id="rAccuracy">—</div>
+          <div class="r-lbl">Accuracy</div>
+        </div>
+        <div class="res-stat">
+          <div class="r-val" id="rAvgTime">—</div>
+          <div class="r-lbl">Avg Time</div>
+        </div>
+        <div class="res-stat">
+          <div class="r-val" id="rTotalTime">—</div>
+          <div class="r-lbl">Total Time</div>
+        </div>
+      </div>
+      <!-- Per-question breakdown -->
+      <div class="res-breakdown">
+        <div class="breakdown-title">Per-Question Breakdown</div>
+        <table class="breakdown-table">
+          <thead>
+            <tr>
+              <th>Q</th>
+              <th>Result</th>
+              <th style="text-align:right">Time Taken</th>
+            </tr>
+          </thead>
+          <tbody id="breakdownBody"></tbody>
+        </table>
+      </div>
+      <!-- Buttons -->
+      <div class="res-btns">
+        <button class="res-btn secondary" onclick="goLanding()">← Change Settings</button>
+        <button class="res-btn primary"   onclick="restartSame()">↻ Try Again</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-container">
+    <div class="tables-row">
+      <div class="section-card">
+        <div class="section-header">Table 1 — Process Boxes <span class="tag">Session Constants</span></div>
+        <div class="process-boxes-row" id="processBoxes"></div>
+      </div>
+      <div class="section-card">
+        <div class="section-header">Table 2 — Shape Reference Legend <span class="tag">Values 1–12</span></div>
+        <div class="legend-scroll"><div class="legend-table" id="legendTable"></div></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-header">Test Figure <span class="tag" id="qBadge">Q.1</span></div>
+      <div class="progress-wrap">
+        <div class="progress-outer"><div class="progress-inner" id="progressBar" style="width:0%"></div></div>
+        <div class="progress-lbl" id="progressLbl">1 / 10</div>
+      </div>
+      <div class="test-area"><div class="test-flow" id="testFlow"></div></div>
+      <div class="answer-section">
+        <div class="answer-label">Answer Options</div>
+        <div class="answer-options" id="answerOptions"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════
+// CONSTANTS
+// ════════════════════════════════════════
+const BOX_LABELS  = ['A','B','C','D'];
+const BOX_COLORS  = ['#1a3a5c','#3a1a5c','#1a5c3a','#5c3a1a'];
+const ALLOWED_OPS = [-3,-2,-1,1,2,3];
+
+const SHAPES = [
+  {id:1,  size:'sm', fill:false, type:'square'  },
+  {id:2,  size:'md', fill:false, type:'square'  },
+  {id:3,  size:'sm', fill:true,  type:'square'  },
+  {id:4,  size:'lg', fill:true,  type:'square'  },
+  {id:5,  size:'sm', fill:false, type:'circle'  },
+  {id:6,  size:'lg', fill:false, type:'circle'  },
+  {id:7,  size:'sm', fill:true,  type:'circle'  },
+  {id:8,  size:'lg', fill:true,  type:'circle'  },
+  {id:9,  size:'sm', fill:false, type:'triangle'},
+  {id:10, size:'lg', fill:false, type:'triangle'},
+  {id:11, size:'sm', fill:true,  type:'triangle'},
+  {id:12, size:'lg', fill:true,  type:'triangle'},
+];
+
+// ════════════════════════════════════════
+// SESSION & STATE
+// ════════════════════════════════════════
+let SESSION = { totalQ: 10, processBoxes: null };
+
+let STATE = {
+  qNum: 1, score: 0, attempted: 0,
+  answered: false, correctId: null,
+  // Stopwatch
+  swInterval: null,
+  qStartTime: 0,
+  // Per-question records: [{qNum, correct, timeSec}]
+  records: [],
+};
+
+// ════════════════════════════════════════
+// LANDING
+// ════════════════════════════════════════
+function selectQ(el) {
+  document.querySelectorAll('.q-opt').forEach(e => e.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function startSession() {
+  SESSION.totalQ       = parseInt(document.querySelector('.q-opt.active').dataset.val);
+  SESSION.processBoxes = generateSessionBoxes();
+
+  Object.assign(STATE, {
+    qNum:1, score:0, attempted:0, answered:false, correctId:null,
+    swInterval:null, qStartTime:0, records:[],
+  });
+
+  document.getElementById('landingPage').style.display = 'none';
+  document.getElementById('testPage').style.display    = 'block';
+
+  buildProcessBoxes();
+  buildLegend();
+  generateQuestion();
+}
+
+// ════════════════════════════════════════
+// PROCESS BOX GENERATION
+// Sum of all operators across A+B+C+D = 0
+// All ops from ±1, ±2, ±3 only
+// ════════════════════════════════════════
+function generateSessionBoxes() {
+  for (let attempt = 0; attempt < 400; attempt++) {
+    const boxes  = {};
+    let running  = 0;
+
+    // A: free
+    const opsA = [randOp(), randOp(), randOp()];
+    boxes['A'] = { label:'A', levels:opsA, color:BOX_COLORS[0] };
+    running += opsA.reduce((a,b)=>a+b,0);
+
+    // B: free
+    const opsB = [randOp(), randOp(), randOp()];
+    boxes['B'] = { label:'B', levels:opsB, color:BOX_COLORS[1] };
+    running += opsB.reduce((a,b)=>a+b,0);
+
+    // C: constrained so running+sum(C) stays in [-9,9]
+    const lo = Math.max(-9, -9 - running);
+    const hi = Math.min( 9,  9 - running);
+    if (lo > hi) continue;
+
+    const validC = [];
+    for (const a of ALLOWED_OPS) for (const b of ALLOWED_OPS) for (const c of ALLOWED_OPS)
+      if (a+b+c >= lo && a+b+c <= hi) validC.push([a,b,c]);
+    if (!validC.length) continue;
+
+    const opsC = validC[Math.floor(Math.random() * validC.length)];
+    boxes['C'] = { label:'C', levels:opsC, color:BOX_COLORS[2] };
+    running += opsC.reduce((a,b)=>a+b,0);
+
+    // D: exact complement
+    const opsD = findExactThree(-running);
+    if (!opsD) continue;
+    opsD.sort(() => Math.random() - .5);
+    boxes['D'] = { label:'D', levels:opsD, color:BOX_COLORS[3] };
+
+    return boxes;
+  }
+  // Hardcoded fallback (never reached in practice)
+  return {
+    A:{label:'A',levels:[1,-2,3], color:BOX_COLORS[0]},
+    B:{label:'B',levels:[2,-3,-1],color:BOX_COLORS[1]},
+    C:{label:'C',levels:[2,-1,3], color:BOX_COLORS[2]},
+    D:{label:'D',levels:[-3,2,-2],color:BOX_COLORS[3]},
+  };
+}
+
+function randOp() { return ALLOWED_OPS[Math.floor(Math.random() * ALLOWED_OPS.length)]; }
+
+function findExactThree(target) {
+  if (target < -9 || target > 9) return null;
+  const matches = [];
+  for (const a of ALLOWED_OPS) for (const b of ALLOWED_OPS) for (const c of ALLOWED_OPS)
+    if (a+b+c === target) matches.push([a,b,c]);
+  return matches.length ? matches[Math.floor(Math.random() * matches.length)] : null;
+}
+
+// ════════════════════════════════════════
+// ACTIVE MASK (per question)
+// ════════════════════════════════════════
+function generateActiveMask() {
+  const mask = {};
+  for (const box of Object.values(SESSION.processBoxes)) {
+    let rows;
+    do { rows = box.levels.map(() => Math.random() < .5); }
+    while (!rows.some(Boolean));
+    mask[box.label] = rows;
+  }
+  return mask;
+}
+
+function computeFinal(inputVal, activeMask) {
+  let v = inputVal;
+  for (const box of Object.values(SESSION.processBoxes)) {
+    const delta = box.levels.reduce((s,op,li) => s + (activeMask[box.label][li] ? op : 0), 0);
+    v += delta;
+  }
+  return Math.max(1, Math.min(12, v));
+}
+
+// ════════════════════════════════════════
+// SVG SHAPES
+// ════════════════════════════════════════
+function renderShapeSVG(shape, sz = 36) {
+  const fill   = shape.fill ? '#1a1814' : 'none';
+  const stroke = '#1a1814';
+  const scale  = shape.size === 'sm' ? .55 : shape.size === 'md' ? .75 : .9;
+  const dim    = Math.round(sz * scale);
+  const half   = sz / 2;
+
+  if (shape.type === 'square') {
+    const x=half-dim/2, y=half-dim/2;
+    return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}"><rect x="${x}" y="${y}" width="${dim}" height="${dim}" fill="${fill}" stroke="${stroke}" stroke-width="2"/></svg>`;
+  }
+  if (shape.type === 'circle') {
+    return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}"><circle cx="${half}" cy="${half}" r="${dim/2}" fill="${fill}" stroke="${stroke}" stroke-width="2"/></svg>`;
+  }
+  // triangle
+  const h2=dim*.86, hw=dim/2, ty=half-h2/2, by=half+h2/2;
+  return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}"><polygon points="${half},${ty} ${half-hw},${by} ${half+hw},${by}" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+}
+
+function getShapeById(id) { return SHAPES.find(s => s.id === id); }
+
+// ════════════════════════════════════════
+// BUILD TABLES (once per session)
+// ════════════════════════════════════════
+function buildProcessBoxes() {
+  const c = document.getElementById('processBoxes');
+  c.innerHTML = '';
+  Object.values(SESSION.processBoxes).forEach((box, i) => {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'process-box-wrapper';
+
+    const pb = document.createElement('div');
+    pb.className = 'process-box';
+    pb.innerHTML = `
+      <div class="process-box-label" style="color:${box.color}">${box.label}</div>
+      <div class="process-box-grid" style="border-color:${box.color}">
+        ${box.levels.map((op, li) => `
+          <div class="process-level">
+            <div class="level-label">Lv ${li+1}</div>
+            <div class="level-content">
+              <span style="color:${box.color};font-family:'DM Mono',monospace;font-size:.82rem">X</span>
+              <span class="level-op ${op>=0?'pos':'neg'}" style="background:${box.color}">${op>=0?'+':''}${op}</span>
+            </div>
+          </div>`).join('')}
+      </div>`;
+    wrapper.appendChild(pb);
+
+    if (i < 3) {
+      const arr = document.createElement('div');
+      arr.className = 'arrow-connector';
+      arr.textContent = '→';
+      wrapper.appendChild(arr);
+    }
+    c.appendChild(wrapper);
+  });
+}
+
+function buildLegend() {
+  const c = document.getElementById('legendTable');
+  c.innerHTML = '';
+  SHAPES.forEach(shape => {
+    const item = document.createElement('div');
+    item.className = 'legend-item';
+    item.innerHTML = `<div class="legend-shape">${renderShapeSVG(shape, 28)}</div><div class="legend-num">${shape.id}</div>`;
+    c.appendChild(item);
+  });
+}
+
+// ════════════════════════════════════════
+// GENERATE QUESTION
+// ════════════════════════════════════════
+function generateQuestion() {
+  STATE.answered = false;
+
+  const inputShape = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+  const activeMask = generateActiveMask();
+  STATE.activeMask = activeMask;
+  STATE.correctId  = computeFinal(inputShape.id, activeMask);
+
+  const others  = SHAPES.filter(s => s.id !== STATE.correctId);
+  const options = [...others.sort(()=>Math.random()-.5).slice(0,4), getShapeById(STATE.correctId)]
+                    .sort(()=>Math.random()-.5);
+
+  renderTestFlow(inputShape, activeMask);
+  renderAnswerOptions(options);
+  updateProgress();
+
+  document.getElementById('qBadge').textContent = `Q.${STATE.qNum}`;
+  document.getElementById('qNum').textContent   = `${STATE.qNum} / ${SESSION.totalQ}`;
+
+  startStopwatch();
+}
+
+// ════════════════════════════════════════
+// RENDER TEST FLOW
+// ════════════════════════════════════════
+function renderTestFlow(inputShape, activeMask) {
+  const c = document.getElementById('testFlow');
+  c.innerHTML = '';
+
+  const inputDiv = document.createElement('div');
+  inputDiv.className = 'test-input-box';
+  inputDiv.innerHTML = `<div class="box-lbl">Input</div><div class="shape-cell">${renderShapeSVG(inputShape, 38)}</div>`;
+  c.appendChild(inputDiv);
+
+  Object.values(SESSION.processBoxes).forEach(box => {
+    const arr = document.createElement('div');
+    arr.className = 'flow-arrow'; arr.textContent = '→';
+    c.appendChild(arr);
+
+    const mask = activeMask[box.label];
+    const col  = document.createElement('div');
+    col.className = 'test-process-col';
+    col.innerHTML = `
+      <div class="col-label" style="color:${box.color}">${box.label}</div>
+      <div class="test-process-grid" style="border-color:${box.color}">
+        ${mask.map(active=>`<div class="test-cell" style="color:${box.color}">${active?'X':''}</div>`).join('')}
+      </div>`;
+    c.appendChild(col);
+  });
+
+  const arr2 = document.createElement('div');
+  arr2.className = 'flow-arrow'; arr2.textContent = '→';
+  c.appendChild(arr2);
+
+  const resDiv = document.createElement('div');
+  resDiv.className = 'test-input-box';
+  resDiv.innerHTML = `<div class="box-lbl">Result</div><div class="shape-cell" style="border-style:dashed;color:#bbb;font-size:1.3rem;font-family:'DM Mono',monospace">?</div>`;
+  c.appendChild(resDiv);
+}
+
+// ════════════════════════════════════════
+// ANSWER OPTIONS & HANDLING
+// ════════════════════════════════════════
+function renderAnswerOptions(options) {
+  const c = document.getElementById('answerOptions');
+  c.innerHTML = '';
+  options.forEach((shape, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.dataset.shapeId = shape.id;
+    btn.innerHTML = `<div class="answer-num">${i+1}</div>${renderShapeSVG(shape, 38)}`;
+    btn.addEventListener('click', () => handleAnswer(btn, shape.id));
+    c.appendChild(btn);
+  });
+}
+
+function handleAnswer(btn, shapeId) {
+  if (STATE.answered) return;
+  STATE.answered = true;
+  STATE.attempted++;
+
+  const timeSec = stopStopwatch();
+  const isCorrect = shapeId === STATE.correctId;
+  if (isCorrect) STATE.score++;
+
+  STATE.records.push({ qNum: STATE.qNum, correct: isCorrect, timeSec });
+
+  // Reveal correct/wrong immediately
+  document.querySelectorAll('.answer-btn').forEach(b => {
+    b.classList.add('disabled');
+    if (parseInt(b.dataset.shapeId) === STATE.correctId) b.classList.add('reveal-correct');
+  });
+  btn.classList.add(isCorrect ? 'selected-correct' : 'selected-wrong');
+
+  showFeedback(isCorrect ? '✓ CORRECT' : '✗ INCORRECT', isCorrect ? 'correct' : 'wrong');
+  updateScore();
+
+  // Auto-advance after 700ms
+  setTimeout(() => nextQuestion(), 700);
+}
+
+
+
+// ════════════════════════════════════════
+// STOPWATCH (counts UP, no limit)
+// ════════════════════════════════════════
+function startStopwatch() {
+  clearInterval(STATE.swInterval);
+  STATE.qStartTime = Date.now();
+  updateStopwatchUI(0);
+
+  STATE.swInterval = setInterval(() => {
+    const elapsed = (Date.now() - STATE.qStartTime) / 1000;
+    updateStopwatchUI(elapsed);
+  }, 100);
+}
+
+function stopStopwatch() {
+  clearInterval(STATE.swInterval);
+  return (Date.now() - STATE.qStartTime) / 1000;
+}
+
+function updateStopwatchUI(sec) {
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  document.getElementById('stopwatchVal').textContent =
+    `${m}:${String(s).padStart(2,'0')}`;
+}
+
+// ════════════════════════════════════════
+// FEEDBACK TOAST
+// ════════════════════════════════════════
+function showFeedback(msg, type) {
+  const badge = document.getElementById('feedbackBadge');
+  badge.textContent = msg;
+  badge.className   = `feedback-badge ${type}`;
+  badge.style.display = 'block';
+  clearTimeout(badge._t);
+  badge._t = setTimeout(() => badge.style.display='none', 1800);
+}
+
+// ════════════════════════════════════════
+// SCORE & PROGRESS
+// ════════════════════════════════════════
+function updateScore() {
+  document.getElementById('scoreDisplay').textContent = `${STATE.score} / ${STATE.attempted}`;
+  const pct = STATE.attempted ? Math.round(STATE.score/STATE.attempted*100) : 0;
+  document.getElementById('accuracy').textContent = STATE.attempted ? `${pct}%` : '—';
+}
+
+function updateProgress() {
+  const pct = (STATE.qNum / SESSION.totalQ) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressLbl').textContent = `${STATE.qNum} / ${SESSION.totalQ}`;
+}
+
+// ════════════════════════════════════════
+// NEXT QUESTION
+// ════════════════════════════════════════
+function nextQuestion() {
+  if (STATE.qNum >= SESSION.totalQ) {
+    clearInterval(STATE.swInterval);
+    showResults();
+    return;
+  }
+  STATE.qNum++;
+  generateQuestion();
+}
+
+// ════════════════════════════════════════
+// RESULTS
+// ════════════════════════════════════════
+function fmtTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec.toFixed(1);
+  return m > 0 ? `${m}m ${(sec%60).toFixed(1)}s` : `${s}s`;
+}
+
+function showResults() {
+  const tot      = SESSION.totalQ;
+  const pct      = Math.round(STATE.score / tot * 100);
+  const totalSec = STATE.records.reduce((a,r)=>a+r.timeSec, 0);
+  const avgSec   = STATE.records.length ? totalSec / STATE.records.length : 0;
+
+  document.getElementById('resTrophy').textContent   = pct>=80?'🏆':pct>=50?'👍':'📚';
+  document.getElementById('resBigScore').textContent = STATE.score;
+  document.getElementById('resBigTotal').textContent = `/ ${tot}`;
+  document.getElementById('rAccuracy').textContent   = `${pct}%`;
+  document.getElementById('rAvgTime').textContent    = fmtTime(avgSec);
+  document.getElementById('rTotalTime').textContent  = fmtTime(totalSec);
+
+  // Per-question breakdown table
+  const tbody = document.getElementById('breakdownBody');
+  tbody.innerHTML = '';
+
+  STATE.records.forEach(r => {
+    const tr = document.createElement('tr');
+    const pillCls = r.correct ? 'correct' : 'wrong';
+    const pillTxt = r.correct ? '✓ Correct' : '✗ Wrong';
+    tr.innerHTML = `
+      <td class="q-cell">Q${r.qNum}</td>
+      <td><span class="result-pill ${pillCls}">${pillTxt}</span></td>
+      <td class="time-cell">${fmtTime(r.timeSec)}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  // Average row
+  const avgTr = document.createElement('tr');
+  avgTr.className = 'avg-row';
+  avgTr.innerHTML = `
+    <td class="q-cell" colspan="2" style="font-weight:700;color:var(--ink-muted)">Average</td>
+    <td class="time-cell">${fmtTime(avgSec)}</td>`;
+  tbody.appendChild(avgTr);
+
+  document.getElementById('resultsScreen').classList.add('show');
+}
+
+function goLanding() {
+  clearInterval(STATE.swInterval);
+  document.getElementById('resultsScreen').classList.remove('show');
+  document.getElementById('testPage').style.display    = 'none';
+  document.getElementById('landingPage').style.display = 'flex';
+}
+
+function restartSame() {
+  document.getElementById('resultsScreen').classList.remove('show');
+  SESSION.processBoxes = generateSessionBoxes();
+  Object.assign(STATE, {
+    qNum:1, score:0, attempted:0, answered:false, correctId:null,
+    swInterval:null, qStartTime:0, records:[],
+  });
+  buildProcessBoxes();
+  generateQuestion();
+}
+</script>
+</body>
+</html>
